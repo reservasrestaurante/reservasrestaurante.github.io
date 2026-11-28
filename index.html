@@ -100,7 +100,19 @@
   .dia .ev { font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
              padding: 2px 6px; border-radius: 7px; background: rgba(255,255,255,.12); border-left: 2px solid rgba(255,255,255,.85); }
   .dia .mais { font-size: 11px; color: var(--suave); padding-left: 4px; }
-  .dia .conta { display: none; }
+  /* Dia sem reserva: quase preto, em segundo plano. Dia com reserva: aceso */
+  .dia.vazio-dia { background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.01)); border-color: rgba(255,255,255,.07);
+                   box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 10px rgba(0,0,0,.14); }
+  .dia.vazio-dia .num { color: #7d7d7d; }
+  .dia.tem { background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); border-color: rgba(255,255,255,.32);
+             box-shadow: inset 0 1px 0 rgba(255,255,255,.42), inset 0 -10px 18px rgba(0,0,0,.10), 0 6px 18px rgba(0,0,0,.35), 0 0 18px rgba(255,255,255,.06); }
+  .dia.hoje .num { color: #000; }
+  /* O rodapé vermelho: quantas reservas e quantas pessoas no dia */
+  .dia .rodape { margin-top: auto; padding: 3px 2px 0; color: #ff4d4d; font-size: 11px; font-weight: 700; line-height: 1.25; }
+  .dia .rodape .curto { display: none; }
+  .dia .rodape .longo { display: block; }
+  /* O dia escolhido mantém o contorno branco, com ou sem reserva */
+  .cal-grade .dia.escolhido { border-color: rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 20px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.34); }
 
   .dia-card { position: sticky; top: 22px; display: flex; flex-direction: column; max-height: calc(100vh - 44px); }
   .dia-card h2 { margin-bottom: 4px; font-size: 18px; letter-spacing: -.2px; }
@@ -201,7 +213,10 @@
     .cal-semana, .cal-grade { gap: 5px; }
     .dia { min-height: 52px; align-items: center; justify-content: center; padding: 0; gap: 0; border-radius: 14px; }
     .dia .ev, .dia .mais { display: none; }
-    .dia .conta { display: block; font-size: 10px; font-weight: 700; color: #fff; line-height: 1; margin-top: 1px; }
+    .dia { min-height: 60px; }
+    .dia .rodape { margin-top: 1px; padding: 0; font-size: 9px; text-align: center; line-height: 1.15; }
+    .dia .rodape .longo { display: none; }
+    .dia .rodape .curto { display: block; }
     .fundo-modal { padding: 0; align-items: flex-end; }
     .modal { max-width: none; border-radius: 22px 22px 0 0; max-height: 90vh; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   }
@@ -331,7 +346,7 @@ var google = { script: { run: (function () {
   var CHAVE = document.body.getAttribute('data-chave');
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-  var POR_DIA = 3; /* quantas reservas aparecem dentro de cada dia no computador */
+  var POR_DIA = 2; /* quantas reservas aparecem dentro de cada dia no computador */
 
   var hoje = new Date();
   var estado = { ano: hoje.getFullYear(), mes: hoje.getMonth(), dia: isoDe(hoje), reservas: [], pedido: 0,
@@ -402,14 +417,20 @@ var google = { script: { run: (function () {
     var html = diasDaGrade().map(function (d) {
       var iso = isoDe(d);
       var lista = doDia(iso);
-      var cls = 'dia' + (d.getMonth() !== estado.mes ? ' fora' : '') + (iso === hojeIso ? ' hoje' : '') + (iso === estado.dia ? ' escolhido' : '');
+      var cls = 'dia' + (lista.length ? ' tem' : ' vazio-dia') + (d.getMonth() !== estado.mes ? ' fora' : '') +
+        (iso === hojeIso ? ' hoje' : '') + (iso === estado.dia ? ' escolhido' : '');
+      var pessoas = lista.reduce(function (s, r) { return s + (r.pessoas || 0); }, 0);
       var evs = lista.slice(0, POR_DIA).map(function (r) {
         return '<span class="ev">' + horaCurta(r.hora) + ' ' + esc(r.nome) + ' (' + r.pessoas + ')</span>';
       }).join('');
       var mais = lista.length > POR_DIA ? '<span class="mais">+ ' + (lista.length - POR_DIA) + '</span>' : '';
-      var conta = lista.length ? '<span class="conta">' + lista.length + '</span>' : '';
-      var rotulo = d.getDate() + ' de ' + MESES[d.getMonth()] + (lista.length ? ', ' + plural(lista.length, 'reserva', 'reservas') : '');
-      return '<button type="button" class="' + cls + '" data-dia="' + iso + '" aria-label="' + rotulo + '"><span class="num">' + d.getDate() + '</span>' + evs + mais + conta + '</button>';
+      /* Rodapé em vermelho: no computador "5 reservas · 92 pessoas"; no celular, "5 res." e "92 p." */
+      var rodape = lista.length ? '<span class="rodape">' +
+        '<span class="longo">' + plural(lista.length, 'reserva', 'reservas') + '</span><span class="longo">' + plural(pessoas, 'pessoa', 'pessoas') + '</span>' +
+        '<span class="curto">' + lista.length + ' res.</span><span class="curto">' + pessoas + ' p.</span></span>' : '';
+      var rotulo = d.getDate() + ' de ' + MESES[d.getMonth()] +
+        (lista.length ? ', ' + plural(lista.length, 'reserva', 'reservas') + ', ' + plural(pessoas, 'pessoa', 'pessoas') : '');
+      return '<button type="button" class="' + cls + '" data-dia="' + iso + '" aria-label="' + rotulo + '"><span class="num">' + d.getDate() + '</span>' + evs + mais + rodape + '</button>';
     }).join('');
     $('grade').innerHTML = html;
   }
