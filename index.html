@@ -1,20 +1,637 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
+    <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Siri">
   <meta name="robots" content="noindex, nofollow">
   <title>Siri · Reservas</title>
-  <style>
-    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-  </style>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Siri">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fundo: #000; --painel-2: rgba(255,255,255,.06); --borda: rgba(255,255,255,.12);
+    --texto: #f5f5f5; --suave: #9a9a9a; --destaque: #ffffff;
+    --vidro-forte: rgba(20,20,20,.94); --vidro-borda: rgba(255,255,255,.14);
+    --grad: linear-gradient(180deg, #ffffff, #e4e4e4); --grad-sombra: rgba(255,255,255,.10);
+    --nao: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html { background: #000; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+  body { margin: 0; min-height: 100vh; font-family: 'IBM Plex Sans', system-ui, Arial, sans-serif; font-size: 14px; color: var(--texto);
+         font-variant-numeric: tabular-nums; color-scheme: dark; }
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(70% 45% at 50% 0%, rgba(255,255,255,.06), transparent 70%), var(--fundo); }
+  button { font-family: inherit; }
+
+  /* O logo: centralizado no topo, com respiro até o calendário */
+  .marca { display: flex; justify-content: center; padding: 30px 20px 8px; }
+  .logo { height: 76px; width: auto; display: block; }
+
+  /* Moldura: a barra lateral com as abas + a área principal */
+  .app { display: grid; grid-template-columns: 210px minmax(0, 1fr); max-width: 1500px; margin: 0 auto; }
+  .lateral { position: sticky; top: 22px; align-self: start; margin: 22px 0 0 18px; }
+  aside { padding: 10px; border-radius: 24px; }
+  aside nav { display: flex; flex-direction: column; gap: 8px; }
+  aside nav button, .nav-celular button { border: 1px solid transparent; background: none; color: var(--suave); font-size: 15px; font-weight: 600;
+          padding: 14px 16px; border-radius: 14px; text-align: left; cursor: pointer; transition: background .15s ease, color .15s ease, transform .15s ease; }
+  aside nav button:hover:not(.ativa) { background: var(--painel-2); color: var(--texto); transform: translateX(3px); }
+  aside nav button.ativa, .nav-celular button.ativa { background: var(--grad); color: #000; box-shadow: 0 8px 22px var(--grad-sombra); }
+  aside nav button:focus-visible, .nav-celular button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  .nav-celular { display: none; }
+
+  .principal { min-width: 0; padding: 22px 28px 48px; max-width: 1280px; }
+  .topo { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; min-height: 42px; }
+  .topo h1 { font-size: 24px; letter-spacing: -.4px; margin: 0; }
+  .topo .btn-primario { margin-left: auto; }
+  /* No computador, a aba ativa já aparece na barra lateral: o calendário sobe e o + Nova reserva fica lá */
+  @media (min-width: 821px) { .topo { display: none; } }
+  aside .btn-primario { width: 100%; margin-top: 12px; padding: 13px 16px; font-size: 14px; }
+
+  .btn { border-radius: 12px; padding: 10px 18px; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap;
+         color: var(--texto); background: var(--painel-2); border: 1px solid var(--vidro-borda); transition: transform .12s ease, filter .12s ease; }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.1); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn-primario { background: var(--grad); border-color: transparent; color: #000; box-shadow: 0 8px 22px var(--grad-sombra); }
+  .btn-perigo { color: var(--nao); }
+  .btn-icone { width: 34px; height: 34px; padding: 0; border-radius: 10px; font-size: 18px; display: inline-grid; place-items: center; }
+  .btn:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+
+  /* Vidro: claro, desfoque forte, brilho nas bordas */
+  .card, aside, .nav-celular { position: relative; isolation: isolate;
+    background: linear-gradient(160deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 42%, rgba(255,255,255,.05) 100%), rgba(12,12,12,.6);
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.05), 0 18px 50px rgba(0,0,0,.6);
+    -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); }
+  .card { border-radius: 26px; padding: 20px; min-width: 0; }
+  .card::before, aside::before, .nav-celular::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+    background: radial-gradient(120% 70% at 12% 0%, rgba(255,255,255,.08), transparent 55%); }
+  h2 { font-size: 16px; font-weight: 600; margin: 0 0 14px; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+  .cal-topo { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .cal-mes { font-size: 26px; font-weight: 700; letter-spacing: -.5px; text-transform: capitalize; }
+  .cal-mes span { font-weight: 400; opacity: .55; }
+  .cal-nav { margin-left: auto; display: flex; gap: 8px; }
+  .vidro-btn { height: 38px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--texto); cursor: pointer;
+    background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.07)); border: 1px solid rgba(255,255,255,.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(0,0,0,.20); transition: transform .15s ease; }
+  .vidro-btn.redondo { width: 38px; padding: 0; font-size: 20px; line-height: 1; }
+  .vidro-btn:hover { transform: translateY(-1px) scale(1.04); }
+  .vidro-btn:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+
+  .cal-semana, .cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .cal-semana { margin-bottom: 8px; }
+  .cal-semana span { text-align: center; color: var(--suave); font-size: 11px; font-weight: 600; letter-spacing: .08em; }
+  .dia { position: relative; min-height: 96px; border-radius: 18px; padding: 7px 8px; color: inherit; text-align: left; cursor: pointer; font: inherit;
+         display: flex; flex-direction: column; gap: 3px; overflow: hidden;
+         background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.13);
+         box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -10px 18px rgba(0,0,0,.10), 0 3px 10px rgba(0,0,0,.14);
+         transition: transform .18s ease, border-color .18s ease; }
+  .dia:hover { transform: translateY(-2px) scale(1.025); border-color: rgba(255,255,255,.28); }
+  .dia:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  .dia.fora { opacity: .32; }
+  .dia.escolhido { border-color: rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 20px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.34); }
+  .dia .num { font-size: 13px; font-weight: 700; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 999px; flex: none; }
+  .dia.hoje .num { background: linear-gradient(180deg, #ffffff, #e4e4e4); color: #000; box-shadow: 0 0 14px rgba(255,255,255,.55); }
+  .dia .ev { font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+             padding: 2px 6px; border-radius: 7px; background: rgba(255,255,255,.12); border-left: 2px solid rgba(255,255,255,.85); }
+  .dia .mais { font-size: 11px; color: var(--suave); padding-left: 4px; }
+  .dia .conta { display: none; }
+
+  .dia-card { position: sticky; top: 22px; display: flex; flex-direction: column; max-height: calc(100vh - 44px); }
+  .dia-card h2 { margin-bottom: 4px; font-size: 18px; letter-spacing: -.2px; }
+  .dia-card h2::first-letter { text-transform: uppercase; }
+  .dia-resumo { color: var(--suave); font-size: 13px; margin-bottom: 14px; }
+  .dia-lista { flex: 1; overflow-y: auto; min-height: 0; margin: 0 -4px 12px; padding: 0 4px; }
+  .dia-card > .btn { align-self: stretch; }
+
+  .res { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; padding: 12px;
+         border-radius: 16px; color: inherit; text-align: left; cursor: pointer; margin-bottom: 8px; font: inherit;
+         background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.12);
+         box-shadow: inset 0 1px 0 rgba(255,255,255,.18); transition: transform .15s ease, border-color .15s ease; }
+  .res:hover { border-color: rgba(255,255,255,.26); transform: translateY(-1px); }
+  .res:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  .res .hora { font-weight: 700; font-size: 15px; padding-top: 1px; }
+  .res .nome { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .res .sub { font-size: 12px; color: var(--suave); margin-top: 3px; }
+  .res .obs { font-size: 12px; color: var(--texto); opacity: .8; margin-top: 4px; overflow-wrap: anywhere; }
+  .vazio { color: var(--suave); padding: 8px 2px; }
+
+  /* Aba Reservas: a lista (da mais próxima à mais distante) e o detalhe da escolhida */
+  .cols-lista { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .mes-titulo { font-size: 12px; font-weight: 600; color: var(--suave); text-transform: capitalize; margin: 16px 0 8px; }
+  .mes-titulo:first-child { margin-top: 0; }
+  .ev-item { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 10px 12px;
+             border-radius: 16px; color: inherit; text-align: left; cursor: pointer; margin-bottom: 8px; font: inherit;
+             background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.12);
+             box-shadow: inset 0 1px 0 rgba(255,255,255,.18); transition: transform .15s ease, border-color .15s ease; }
+  .ev-item:hover { border-color: rgba(255,255,255,.26); transform: translateY(-1px); }
+  .ev-item:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  .ev-item.escolhido { border-color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.8); }
+  .ev-item .data { text-align: center; line-height: 1.1; border-right: 1px solid rgba(255,255,255,.14); padding-right: 10px; }
+  .ev-item .data b { display: block; font-size: 20px; }
+  .ev-item .data small { color: var(--suave); font-size: 11px; text-transform: uppercase; }
+  .ev-item .titulo { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev-item .sub { font-size: 12px; color: var(--suave); margin-top: 2px; }
+  .ev-item .det { font-size: 12px; color: var(--suave); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+  .detalhe-card { position: sticky; top: 22px; }
+  .detalhe h2 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.3px; }
+  .detalhe .quando { color: var(--suave); margin-bottom: 14px; }
+  .detalhe .quando::first-letter { text-transform: uppercase; }
+  .detalhe .linha { font-size: 14px; margin-top: 6px; }
+  .detalhe .obs-det { color: var(--texto); opacity: .85; overflow-wrap: anywhere; }
+  .acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+
+  .fundo-modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; padding: 20px; }
+  .fundo-modal.aberto { display: flex; }
+  .modal { width: 100%; max-width: 480px; max-height: calc(100vh - 40px); overflow-y: auto; border-radius: 22px; padding: 20px;
+           background: var(--vidro-forte); border: 1px solid var(--vidro-borda); box-shadow: 0 10px 30px rgba(0,0,0,.6);
+           -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); }
+  .modal-topo { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .modal-topo h2 { margin: 0; }
+  .modal-topo .fechar { margin-left: auto; }
+  label { display: block; font-size: 12px; color: var(--suave); margin: 14px 0 5px; }
+  input, textarea { width: 100%; font-family: inherit; font-size: 15px; color: var(--texto); background: var(--painel-2); border: 1px solid var(--borda);
+                    border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  input:focus, textarea:focus { outline: none; border-color: var(--destaque); }
+  textarea { resize: vertical; }
+  .tres { display: grid; grid-template-columns: 1.3fr 1fr .8fr; gap: 10px; }
+  .form-acoes { display: flex; gap: 8px; margin-top: 18px; }
+  .form-acoes .btn-primario { margin-left: auto; }
+
+  .aviso-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; z-index: 60;
+                 background: var(--vidro-forte); border: 1px solid var(--vidro-borda); border-radius: 14px; padding: 10px 16px; transition: .2s ease;
+                 pointer-events: none; }
+  .aviso-toast.visivel { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .aviso-toast.erro { border-color: var(--nao); }
+  .carregando { height: 300px; border-radius: 14px; background: var(--painel-2); animation: pulsar 1.2s ease-in-out infinite; }
+  @keyframes pulsar { 50% { opacity: .5; } }
+  .cal-grade.deslizou-esq { animation: entraDireita .28s ease; }
+  .cal-grade.deslizou-dir { animation: entraEsquerda .28s ease; }
+  @keyframes entraDireita { from { opacity: .3; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  @keyframes entraEsquerda { from { opacity: .3; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .btn, .vidro-btn, .dia, .res, .ev-item, aside nav button, .cal-grade { transition: none; animation: none !important; } }
+
+  @media (max-width: 1100px) {
+    .cols { grid-template-columns: 1fr; }
+    .dia-card { position: static; max-height: none; }
+    .dia-lista { overflow: visible; }
+    .cols-lista { grid-template-columns: 1fr; }
+    .detalhe-card { display: none; }
+  }
+  @media (max-width: 820px) {
+    .marca { padding: 22px 12px 6px; }
+    .logo { height: 54px; }
+    .app { grid-template-columns: 1fr; }
+    .lateral { display: none; }
+    .nav-celular { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; position: fixed; z-index: 40; left: 12px; right: 12px;
+                   bottom: calc(10px + env(safe-area-inset-bottom)); padding: 6px; border-radius: 24px; }
+    .nav-celular button { text-align: center; padding: 12px; border-radius: 16px; }
+    .aviso-toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+    .principal { padding: 14px 12px calc(96px + env(safe-area-inset-bottom)); }
+    .topo h1 { font-size: 20px; }
+    .card { padding: 14px; border-radius: 22px; }
+    .cal-topo { margin-bottom: 14px; }
+    .cal-mes { font-size: 21px; }
+    .vidro-btn { height: 34px; padding: 0 12px; } .vidro-btn.redondo { width: 34px; }
+    .cal-semana, .cal-grade { gap: 5px; }
+    .dia { min-height: 52px; align-items: center; justify-content: center; padding: 0; gap: 0; border-radius: 14px; }
+    .dia .ev, .dia .mais { display: none; }
+    .dia .conta { display: block; font-size: 10px; font-weight: 700; color: #fff; line-height: 1; margin-top: 1px; }
+    .fundo-modal { padding: 0; align-items: flex-end; }
+    .modal { max-width: none; border-radius: 22px 22px 0 0; max-height: 90vh; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 400px) { .tres { grid-template-columns: 1fr 1fr; } .tres > div:first-child { grid-column: 1 / -1; } }
+  ::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+</style>
+
 </head>
-<body>
-  <iframe src="https://script.google.com/macros/s/AKfycbzdFJp9eFakr_ZhgYO8p56nC1mX8vtAOvVSo6nXS_UQKMjGZoeM_WjKCF8gL5xdDEHG/exec?k=kwGAyGqHH2JngkqrzICcEwlx" allow="clipboard-write"></iframe>
+<body data-chave="kwGAyGqHH2JngkqrzICcEwlx">
+<!-- O logo, centralizado no topo da página -->
+<header class="marca"><img class="logo" alt="Siri" src="data:image/png;base64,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">
+</header>
+
+<div class="app">
+  <!-- Coluna da esquerda: as duas abas (no celular, viram a barra de baixo) -->
+  <div class="lateral">
+    <aside>
+      <nav>
+        <button type="button" class="ativa" data-tela="agenda">Agenda</button>
+        <button type="button" data-tela="reservas">Reservas</button>
+      </nav>
+      <button class="btn btn-primario" id="btnNovaLateral" type="button">+ Nova reserva</button>
+    </aside>
+  </div>
+
+<div class="principal">
+  <header class="topo">
+    <h1 id="tituloTela">Agenda</h1>
+    <button class="btn btn-primario" id="btnNova" type="button">+ Nova reserva</button>
+  </header>
+
+  <!-- Aba Agenda: o calendário e o card do dia -->
+  <div class="cols" id="telaAgenda">
+    <section class="card cal-card">
+      <div class="cal-topo">
+        <div class="cal-mes" id="nomeMes"></div>
+        <div class="cal-nav">
+          <button class="vidro-btn" id="btnHoje" type="button">Hoje</button>
+          <button class="vidro-btn redondo" id="mesAnterior" type="button" aria-label="Mês anterior">‹</button>
+          <button class="vidro-btn redondo" id="mesSeguinte" type="button" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+      <div class="cal-semana"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+      <div class="cal-grade" id="grade"><div class="carregando" style="grid-column: 1 / -1"></div></div>
+    </section>
+
+    <section class="card dia-card">
+      <h2 id="tituloDia"></h2>
+      <div class="dia-resumo" id="resumoDia"></div>
+      <div class="dia-lista" id="listaDia"></div>
+      <button class="btn" id="btnNovaNoDia" type="button">+ Nova reserva neste dia</button>
+    </section>
+  </div>
+
+  <!-- Aba Reservas: todas de hoje em diante, da mais próxima à mais distante, e o detalhe da escolhida -->
+  <div class="cols-lista" id="telaReservas" style="display:none">
+    <section class="card" id="listaReservas"><div class="carregando" style="height:200px"></div></section>
+    <section class="card detalhe-card" id="detalheReserva"></section>
+  </div>
+</div>
+</div>
+
+<!-- Barra de baixo (celular) -->
+<nav class="nav-celular">
+  <button type="button" class="ativa" data-tela="agenda">Agenda</button>
+  <button type="button" data-tela="reservas">Reservas</button>
+</nav>
+
+<div class="fundo-modal" id="modal">
+  <form class="modal" id="form" autocomplete="off">
+    <div class="modal-topo">
+      <h2 id="tituloForm">Nova reserva</h2>
+      <button type="button" class="btn btn-icone fechar" aria-label="Fechar">✕</button>
+    </div>
+    <input type="hidden" name="rid">
+    <label for="fNome">Cliente</label>
+    <input id="fNome" name="nome" required maxlength="120" placeholder="Nome do cliente">
+    <div class="tres">
+      <div><label for="fData">Dia</label><input id="fData" name="data" type="date" required></div>
+      <div><label for="fHora">Horário</label><input id="fHora" name="hora" type="time" required></div>
+      <div><label for="fPessoas">Pessoas</label><input id="fPessoas" name="pessoas" type="number" min="1" max="999" inputmode="numeric" required></div>
+    </div>
+    <label for="fTelefone">Telefone (opcional)</label>
+    <input id="fTelefone" name="telefone" type="tel" maxlength="30" inputmode="tel">
+    <label for="fObs">Observação (opcional)</label>
+    <textarea id="fObs" name="obs" rows="2" maxlength="500" placeholder="Aniversário, mesa na varanda, cadeirinha..."></textarea>
+    <div class="form-acoes">
+      <button type="button" class="btn btn-perigo" id="btnApagar">Apagar</button>
+      <button type="submit" class="btn btn-primario" id="btnSalvar">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<div class="aviso-toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+var google = { script: { run: (function () {
+  var API = "https://script.google.com/macros/s/AKfycbzdFJp9eFakr_ZhgYO8p56nC1mX8vtAOvVSo6nXS_UQKMjGZoeM_WjKCF8gL5xdDEHG/exec";
+  var NOMES = ['listarReservas', 'salvarReserva', 'apagarReserva'];
+  function criar(ok, erro) {
+    var p = {
+      withSuccessHandler: function (f) { return criar(f, erro); },
+      withFailureHandler: function (f) { return criar(ok, f); }
+    };
+    NOMES.forEach(function (n) {
+      p[n] = function () {
+        var args = Array.prototype.slice.call(arguments);
+        fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                     body: JSON.stringify({ fn: n, args: args }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j && j.erro) { if (erro) erro(new Error(j.erro)); return; }
+            if (ok) ok(j ? j.r : null);
+          })
+          .catch(function () { if (erro) erro(new Error('Sem conexão. Tente de novo.')); });
+      };
+    });
+    return p;
+  }
+  return criar(null, null);
+})() } };
+</script><script>
+/* A tela: o calendário do mês, o card do dia escolhido e a janela da reserva (nova ou editar).
+   Atenção: nada de barra dupla neste arquivo (o Google corta a linha ali). */
+(function () {
+  var CHAVE = document.body.getAttribute('data-chave');
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  var POR_DIA = 3; /* quantas reservas aparecem dentro de cada dia no computador */
+
+  var hoje = new Date();
+  var estado = { ano: hoje.getFullYear(), mes: hoje.getMonth(), dia: isoDe(hoje), reservas: [], pedido: 0,
+                 tela: 'agenda', futuras: null, escolhida: '' };
+  var SEMANA_CURTA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  function celular() { return window.matchMedia('(max-width: 1100px)').matches; }
+
+  function $(id) { return document.getElementById(id); }
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+  function isoDe(d) { return d.getFullYear() + '-' + dois(d.getMonth() + 1) + '-' + dois(d.getDate()); }
+  function dataDe(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+  function horaCurta(h) { var p = String(h).split(':'); return +p[0] + 'h' + (p[1] && p[1] !== '00' ? p[1] : ''); }
+
+  function chamar(nome, args, ok, falhou) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+      toast((e && e.message) || 'Não deu certo. Tente de novo.', true);
+      if (falhou) falhou(e);
+    });
+    r[nome].apply(r, args);
+  }
+
+  var tempoToast = 0;
+  function toast(texto, erro) {
+    var t = $('toast');
+    t.textContent = texto;
+    t.className = 'aviso-toast visivel' + (erro ? ' erro' : '');
+    clearTimeout(tempoToast);
+    tempoToast = setTimeout(function () { t.className = 'aviso-toast' + (erro ? ' erro' : ''); }, erro ? 4500 : 2200);
+  }
+
+  /* Os dias da grade: de domingo antes do dia 1 até o sábado depois do último dia */
+  function diasDaGrade() {
+    var inicio = new Date(estado.ano, estado.mes, 1);
+    inicio.setDate(1 - inicio.getDay());
+    var fim = new Date(estado.ano, estado.mes + 1, 0);
+    fim.setDate(fim.getDate() + (6 - fim.getDay()));
+    var dias = [];
+    for (var d = new Date(inicio); d <= fim; d.setDate(d.getDate() + 1)) dias.push(new Date(d));
+    return dias;
+  }
+
+  function doDia(iso) {
+    return estado.reservas.filter(function (r) { return r.data === iso; })
+      .sort(function (a, b) { return a.hora.localeCompare(b.hora); });
+  }
+
+  function carregar() {
+    var dias = diasDaGrade();
+    var pedido = ++estado.pedido;
+    chamar('listarReservas', [CHAVE, isoDe(dias[0]), isoDe(dias[dias.length - 1])], function (lista) {
+      if (pedido !== estado.pedido) return;
+      estado.reservas = lista || [];
+      desenhar();
+    });
+  }
+
+  function desenhar() { desenharGrade(); desenharDia(); }
+
+  function desenharGrade() {
+    $('nomeMes').innerHTML = MESES[estado.mes] + ' <span>' + estado.ano + '</span>';
+    var hojeIso = isoDe(new Date());
+    var html = diasDaGrade().map(function (d) {
+      var iso = isoDe(d);
+      var lista = doDia(iso);
+      var cls = 'dia' + (d.getMonth() !== estado.mes ? ' fora' : '') + (iso === hojeIso ? ' hoje' : '') + (iso === estado.dia ? ' escolhido' : '');
+      var evs = lista.slice(0, POR_DIA).map(function (r) {
+        return '<span class="ev">' + horaCurta(r.hora) + ' ' + esc(r.nome) + ' (' + r.pessoas + ')</span>';
+      }).join('');
+      var mais = lista.length > POR_DIA ? '<span class="mais">+ ' + (lista.length - POR_DIA) + '</span>' : '';
+      var conta = lista.length ? '<span class="conta">' + lista.length + '</span>' : '';
+      var rotulo = d.getDate() + ' de ' + MESES[d.getMonth()] + (lista.length ? ', ' + plural(lista.length, 'reserva', 'reservas') : '');
+      return '<button type="button" class="' + cls + '" data-dia="' + iso + '" aria-label="' + rotulo + '"><span class="num">' + d.getDate() + '</span>' + evs + mais + conta + '</button>';
+    }).join('');
+    $('grade').innerHTML = html;
+  }
+
+  function desenharDia() {
+    var d = dataDe(estado.dia);
+    $('tituloDia').textContent = SEMANA[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()];
+    var lista = doDia(estado.dia);
+    var pessoas = lista.reduce(function (s, r) { return s + (r.pessoas || 0); }, 0);
+    $('resumoDia').textContent = lista.length ? plural(lista.length, 'reserva', 'reservas') + ' · ' + plural(pessoas, 'pessoa', 'pessoas') : '';
+    $('listaDia').innerHTML = lista.length ? lista.map(function (r) {
+      var sub = plural(r.pessoas, 'pessoa', 'pessoas') + (r.telefone ? ' · ' + esc(r.telefone) : '');
+      return '<button type="button" class="res" data-id="' + esc(r.id) + '">' +
+        '<span class="hora">' + esc(r.hora) + '</span>' +
+        '<span><div class="nome">' + esc(r.nome) + '</div><div class="sub">' + sub + '</div>' +
+        (r.obs ? '<div class="obs">' + esc(r.obs) + '</div>' : '') + '</span></button>';
+    }).join('') : '<div class="vazio">Nenhuma reserva neste dia.</div>';
+  }
+
+  function irParaMes(delta, lado) {
+    var d = new Date(estado.ano, estado.mes + delta, 1);
+    estado.ano = d.getFullYear();
+    estado.mes = d.getMonth();
+    var g = $('grade');
+    g.classList.remove('deslizou-esq', 'deslizou-dir');
+    if (lado) { void g.offsetWidth; g.classList.add(lado); }
+    desenharGrade();
+    carregar();
+  }
+
+  function escolherDia(iso) {
+    var d = dataDe(iso);
+    estado.dia = iso;
+    if (d.getMonth() !== estado.mes || d.getFullYear() !== estado.ano) {
+      estado.ano = d.getFullYear();
+      estado.mes = d.getMonth();
+      desenhar();
+      carregar();
+    } else {
+      desenhar();
+    }
+  }
+
+  /* ---------- Aba Reservas: de hoje em diante, da mais próxima à mais distante ---------- */
+  function trocarTela(tela) {
+    estado.tela = tela;
+    $('telaAgenda').style.display = tela === 'agenda' ? '' : 'none';
+    $('telaReservas').style.display = tela === 'reservas' ? '' : 'none';
+    $('tituloTela').textContent = tela === 'agenda' ? 'Agenda' : 'Reservas';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tela]'), function (b) {
+      b.classList.toggle('ativa', b.getAttribute('data-tela') === tela);
+    });
+    if (tela === 'reservas') {
+      if (estado.futuras) desenharLista();
+      carregarFuturas();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function carregarFuturas() {
+    chamar('listarReservas', [CHAVE, isoDe(new Date()), '9999-12-31'], function (lista) {
+      estado.futuras = lista || [];
+      if (estado.escolhida && !estado.futuras.some(function (r) { return r.id === estado.escolhida; })) estado.escolhida = '';
+      desenharLista();
+    });
+  }
+
+  function acharReserva(id) {
+    return (estado.futuras || []).concat(estado.reservas).filter(function (x) { return x.id === id; })[0];
+  }
+
+  function desenharLista() {
+    var lista = estado.futuras || [];
+    var anoAtual = new Date().getFullYear();
+    var ultimoMes = '';
+    var html = lista.map(function (r) {
+      var d = dataDe(r.data);
+      var mes = r.data.slice(0, 7);
+      var titulo = '';
+      if (mes !== ultimoMes) {
+        ultimoMes = mes;
+        titulo = '<div class="mes-titulo">' + MESES[d.getMonth()] + (d.getFullYear() !== anoAtual ? ' de ' + d.getFullYear() : '') + '</div>';
+      }
+      var det = [r.telefone, r.obs].filter(Boolean).map(esc).join(' · ');
+      return titulo + '<button type="button" class="ev-item' + (r.id === estado.escolhida ? ' escolhido' : '') + '" data-id="' + esc(r.id) + '">' +
+        '<span class="data"><b>' + d.getDate() + '</b><small>' + SEMANA_CURTA[d.getDay()] + '</small></span>' +
+        '<span><div class="titulo">' + esc(r.nome) + '</div><div class="sub">' + esc(r.hora) + ' · ' + plural(r.pessoas, 'pessoa', 'pessoas') + '</div>' +
+        (det ? '<div class="det">' + det + '</div>' : '') + '</span></button>';
+    }).join('');
+    $('listaReservas').innerHTML = html || '<div class="vazio">Nenhuma reserva marcada daqui para frente.</div>';
+    desenharDetalhe();
+  }
+
+  function desenharDetalhe() {
+    var r = estado.escolhida && acharReserva(estado.escolhida);
+    if (!r) {
+      $('detalheReserva').innerHTML = '<div class="vazio">Escolha uma reserva na lista para ver os detalhes.</div>';
+      return;
+    }
+    var d = dataDe(r.data);
+    var linhas = [plural(r.pessoas, 'pessoa', 'pessoas')];
+    if (r.telefone) linhas.push('Telefone: ' + esc(r.telefone));
+    $('detalheReserva').innerHTML = '<div class="detalhe">' +
+      '<h2>' + esc(r.nome) + '</h2>' +
+      '<div class="quando">' + SEMANA[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()] + ' de ' + d.getFullYear() + ' às ' + esc(r.hora) + '</div>' +
+      linhas.map(function (l) { return '<div class="linha">' + l + '</div>'; }).join('') +
+      (r.obs ? '<div class="linha obs-det">' + esc(r.obs) + '</div>' : '') +
+      '<div class="acoes"><button type="button" class="btn btn-primario" data-acao="editar">Editar</button>' +
+      '<button type="button" class="btn" data-acao="calendario">Ver no calendário</button></div></div>';
+  }
+
+  /* ---------- A janela da reserva ---------- */
+  var form = $('form');
+  function abrirForm(r) {
+    form.reset();
+    var editar = !!(r && r.id);
+    $('tituloForm').textContent = editar ? 'Editar reserva' : 'Nova reserva';
+    $('btnApagar').style.display = editar ? '' : 'none';
+    form.rid.value = editar ? r.id : '';
+    form.nome.value = editar ? r.nome : '';
+    form.data.value = (r && r.data) || estado.dia;
+    form.hora.value = editar ? r.hora : '';
+    form.pessoas.value = editar ? r.pessoas : '';
+    form.telefone.value = editar ? r.telefone : '';
+    form.obs.value = editar ? r.obs : '';
+    $('modal').classList.add('aberto');
+    setTimeout(function () { form.nome.focus(); }, 30);
+  }
+  function fecharForm() { $('modal').classList.remove('aberto'); }
+  function ocupado(sim) { $('btnSalvar').disabled = sim; $('btnApagar').disabled = sim; }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var r = { id: form.rid.value, nome: form.nome.value, data: form.data.value, hora: form.hora.value,
+              pessoas: form.pessoas.value, telefone: form.telefone.value, obs: form.obs.value };
+    ocupado(true);
+    chamar('salvarReserva', [CHAVE, r], function (salva) {
+      ocupado(false);
+      fecharForm();
+      estado.reservas = estado.reservas.filter(function (x) { return x.id !== salva.id; }).concat([salva]);
+      toast(r.id ? 'Reserva atualizada' : 'Reserva marcada');
+      escolherDia(salva.data);
+      if (estado.tela === 'reservas') {
+        estado.escolhida = salva.id;
+        carregarFuturas();
+      } else {
+        estado.futuras = null;
+      }
+    }, function () { ocupado(false); });
+  });
+
+  $('btnApagar').addEventListener('click', function () {
+    var id = form.rid.value;
+    if (!id || !confirm('Apagar a reserva de ' + form.nome.value + '?')) return;
+    ocupado(true);
+    chamar('apagarReserva', [CHAVE, id], function () {
+      ocupado(false);
+      fecharForm();
+      estado.reservas = estado.reservas.filter(function (x) { return x.id !== id; });
+      if (estado.futuras) estado.futuras = estado.futuras.filter(function (x) { return x.id !== id; });
+      if (estado.escolhida === id) estado.escolhida = '';
+      toast('Reserva apagada');
+      desenhar();
+      if (estado.tela === 'reservas') desenharLista();
+    }, function () { ocupado(false); });
+  });
+
+  /* ---------- Toques ---------- */
+  $('grade').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.dia');
+    if (b) escolherDia(b.getAttribute('data-dia'));
+  });
+  $('listaDia').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.res');
+    if (!b) return;
+    var id = b.getAttribute('data-id');
+    var r = estado.reservas.filter(function (x) { return x.id === id; })[0];
+    if (r) abrirForm(r);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tela]'), function (b) {
+    b.addEventListener('click', function () { trocarTela(b.getAttribute('data-tela')); });
+  });
+  $('listaReservas').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.ev-item');
+    if (!b) return;
+    var r = acharReserva(b.getAttribute('data-id'));
+    if (!r) return;
+    if (celular()) { abrirForm(r); return; } /* no celular não cabe o detalhe ao lado: abre direto para editar */
+    estado.escolhida = r.id;
+    desenharLista();
+  });
+  $('detalheReserva').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-acao]');
+    var r = b && acharReserva(estado.escolhida);
+    if (!r) return;
+    if (b.getAttribute('data-acao') === 'editar') abrirForm(r);
+    else { trocarTela('agenda'); escolherDia(r.data); }
+  });
+  $('btnNova').addEventListener('click', function () { abrirForm(null); });
+  $('btnNovaLateral').addEventListener('click', function () { abrirForm(null); });
+  $('btnNovaNoDia').addEventListener('click', function () { abrirForm(null); });
+  $('btnHoje').addEventListener('click', function () { escolherDia(isoDe(new Date())); });
+  $('mesAnterior').addEventListener('click', function () { irParaMes(-1, 'deslizou-dir'); });
+  $('mesSeguinte').addEventListener('click', function () { irParaMes(1, 'deslizou-esq'); });
+  document.querySelector('#modal .fechar').addEventListener('click', fecharForm);
+  $('modal').addEventListener('click', function (ev) { if (ev.target === this) fecharForm(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fecharForm(); });
+
+  /* No celular, deslizar o dedo no calendário troca o mês */
+  var toqueX = null, toqueY = null;
+  $('grade').addEventListener('touchstart', function (ev) { toqueX = ev.touches[0].clientX; toqueY = ev.touches[0].clientY; }, { passive: true });
+  $('grade').addEventListener('touchend', function (ev) {
+    if (toqueX === null) return;
+    var dx = ev.changedTouches[0].clientX - toqueX, dy = ev.changedTouches[0].clientY - toqueY;
+    toqueX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) irParaMes(dx < 0 ? 1 : -1, dx < 0 ? 'deslizou-esq' : 'deslizou-dir');
+  });
+
+  desenhar();
+  carregar();
+})();
+</script>
+
 </body>
 </html>
