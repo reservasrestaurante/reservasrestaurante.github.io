@@ -35,10 +35,13 @@
   .lateral { position: sticky; top: 22px; align-self: start; margin: 22px 0 0 18px; }
   aside { padding: 10px; border-radius: 24px; }
   aside nav { display: flex; flex-direction: column; gap: 8px; }
-  aside nav button, .nav-celular button { border: 1px solid transparent; background: none; color: var(--suave); font-size: 15px; font-weight: 600;
-          padding: 14px 16px; border-radius: 14px; text-align: left; cursor: pointer; transition: background .15s ease, color .15s ease, transform .15s ease; }
-  aside nav button:hover:not(.ativa) { background: var(--painel-2); color: var(--texto); transform: translateX(3px); }
-  aside nav button.ativa, .nav-celular button.ativa { background: var(--grad); color: #000; box-shadow: 0 8px 22px var(--grad-sombra); }
+  /* Abas: vidro leve. A ativa ganha um vidro claro; o único botão branco é o Nova reserva */
+  aside nav button, .nav-celular button { display: flex; align-items: center; gap: 10px; border: 1px solid transparent; background: none; color: #8a8a8a;
+          font-size: 14px; font-weight: 500; padding: 11px 16px; border-radius: 999px; text-align: left; cursor: pointer; transition: background .15s ease, color .15s ease; }
+  aside nav button:hover:not(.ativa), .nav-celular button:hover:not(.ativa) { background: rgba(255,255,255,.05); color: var(--texto); }
+  aside nav button.ativa, .nav-celular button.ativa { color: #fff; font-weight: 600; background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.16);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+  .ico { width: 16px; height: 16px; flex: none; }
   aside nav button:focus-visible, .nav-celular button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
   .nav-celular { display: none; }
 
@@ -48,16 +51,21 @@
   .topo .btn-primario { margin-left: auto; }
   /* No computador, a aba ativa já aparece na barra lateral: o calendário sobe e o + Nova reserva fica lá */
   @media (min-width: 821px) { .topo { display: none; } }
-  aside .btn-primario { width: 100%; margin-top: 12px; padding: 13px 16px; font-size: 14px; }
+  aside .btn-primario { width: 100%; margin-top: 10px; padding: 12px 16px; font-size: 14px; }
 
-  .btn { border-radius: 12px; padding: 10px 18px; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap;
-         color: var(--texto); background: var(--painel-2); border: 1px solid var(--vidro-borda); transition: transform .12s ease, filter .12s ease; }
-  .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.1); }
-  .btn:active:not(:disabled) { transform: translateY(1px); }
+  /* Botões: pílulas de vidro leve, sem degradê forte nem brilho em volta */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 9px 16px;
+         font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; color: #e0e0e0;
+         background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+         transition: background .15s ease, color .15s ease, transform .12s ease; }
+  .btn:hover:not(:disabled) { background: rgba(255,255,255,.10); color: #fff; }
+  .btn:active:not(:disabled) { transform: scale(.98); }
   .btn:disabled { opacity: .5; cursor: default; }
-  .btn-primario { background: var(--grad); border-color: transparent; color: #000; box-shadow: 0 8px 22px var(--grad-sombra); }
+  .btn-primario { background: #f5f5f5; border-color: transparent; color: #000; box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+  .btn-primario:hover:not(:disabled) { background: #fff; color: #000; }
   .btn-perigo { color: var(--nao); }
-  .btn-icone { width: 34px; height: 34px; padding: 0; border-radius: 10px; font-size: 18px; display: inline-grid; place-items: center; }
+  .btn-perigo:hover:not(:disabled) { color: #ff8a8a; background: rgba(248,113,113,.10); }
+  .btn-icone { width: 34px; height: 34px; padding: 0; font-size: 16px; }
   .btn:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
 
   /* Vidro: claro, desfoque forte, brilho nas bordas */
@@ -72,16 +80,28 @@
   h2 { font-size: 16px; font-weight: 600; margin: 0 0 14px; }
 
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
-  .cal-topo { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .cal-topo { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  /* O resumo do mês: faixa de vidro com reservas e pessoas (ícone vermelho, como o rodapé dos dias) e o relatório */
+  .resumo-mes { display: flex; align-items: center; padding: 12px 8px 12px 16px; border-radius: 18px; margin: 6px 0 18px;
+                background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+  .resumo-mes .st { display: flex; align-items: center; gap: 10px; padding-right: 18px; }
+  .resumo-mes .st + .st { padding-left: 18px; border-left: 1px solid rgba(255,255,255,.10); }
+  .resumo-mes .st-ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #ff4d4d;
+                       background: rgba(255,77,77,.10); border: 1px solid rgba(255,77,77,.22); }
+  .resumo-mes b { display: block; font-size: 18px; font-weight: 700; line-height: 1.1; }
+  .resumo-mes small { display: block; font-size: 11.5px; color: #8a8a8a; }
+  .resumo-mes .btn { margin-left: auto; }
+  .relatorio-texto { margin-top: 14px; font-size: 13px; line-height: 1.45; min-height: 320px; resize: none; }
   .cal-mes { font-size: 26px; font-weight: 700; letter-spacing: -.5px; text-transform: capitalize; }
   .cal-mes span { font-weight: 400; opacity: .55; }
-  .cal-nav { margin-left: auto; display: flex; gap: 8px; }
-  .vidro-btn { height: 38px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--texto); cursor: pointer;
-    background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.07)); border: 1px solid rgba(255,255,255,.24);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(0,0,0,.20); transition: transform .15s ease; }
-  .vidro-btn.redondo { width: 38px; padding: 0; font-size: 20px; line-height: 1; }
-  .vidro-btn:hover { transform: translateY(-1px) scale(1.04); }
-  .vidro-btn:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  /* ‹ Hoje › numa pílula só */
+  .seg { margin-left: auto; display: inline-flex; height: 38px; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(255,255,255,.06);
+         border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.10); }
+  .seg button { border: 0; background: none; color: #e0e0e0; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
+                display: grid; place-items: center; cursor: pointer; transition: background .15s ease, color .15s ease; }
+  .seg button:hover { background: rgba(255,255,255,.10); color: #fff; }
+  .seg button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 1px; }
+  .seg .seta { width: 32px; padding: 0; }
 
   .cal-semana, .cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
   .cal-semana { margin-bottom: 8px; }
@@ -186,7 +206,7 @@
   .cal-grade.deslizou-dir { animation: entraEsquerda .28s ease; }
   @keyframes entraDireita { from { opacity: .3; transform: translateX(24px); } to { opacity: 1; transform: none; } }
   @keyframes entraEsquerda { from { opacity: .3; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .btn, .vidro-btn, .dia, .res, .ev-item, aside nav button, .cal-grade { transition: none; animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .btn, .seg button, .dia, .res, .ev-item, aside nav button, .cal-grade { transition: none; animation: none !important; } }
 
   @media (max-width: 1100px) {
     .cols { grid-template-columns: 1fr; }
@@ -202,14 +222,19 @@
     .lateral { display: none; }
     .nav-celular { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; position: fixed; z-index: 40; left: 12px; right: 12px;
                    bottom: calc(10px + env(safe-area-inset-bottom)); padding: 6px; border-radius: 24px; }
-    .nav-celular button { text-align: center; padding: 12px; border-radius: 16px; }
+    .nav-celular button { justify-content: center; padding: 12px; }
     .aviso-toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
     .principal { padding: 14px 12px calc(96px + env(safe-area-inset-bottom)); }
     .topo h1 { font-size: 20px; }
     .card { padding: 14px; border-radius: 22px; }
-    .cal-topo { margin-bottom: 14px; }
+    .cal-topo { margin-bottom: 6px; }
+    .relatorio-texto { min-height: 0; height: 50vh; }
     .cal-mes { font-size: 21px; }
-    .vidro-btn { height: 34px; padding: 0 12px; } .vidro-btn.redondo { width: 34px; }
+    .seg { height: 34px; } .seg button { padding: 0 10px; } .seg .seta { width: 28px; padding: 0; }
+    .resumo-mes { flex-wrap: wrap; row-gap: 10px; padding: 10px; margin: 4px 0 14px; }
+    .resumo-mes .st { padding-right: 12px; gap: 8px; } .resumo-mes .st + .st { padding-left: 12px; }
+    .resumo-mes .st-ic { width: 30px; height: 30px; border-radius: 10px; }
+    .resumo-mes .btn { width: 100%; margin: 0; }
     .cal-semana, .cal-grade { gap: 5px; }
     .dia { min-height: 52px; align-items: center; justify-content: center; padding: 0; gap: 0; border-radius: 14px; }
     .dia .ev, .dia .mais { display: none; }
@@ -236,17 +261,17 @@
   <div class="lateral">
     <aside>
       <nav>
-        <button type="button" class="ativa" data-tela="agenda">Agenda</button>
-        <button type="button" data-tela="reservas">Reservas</button>
+        <button type="button" class="ativa" data-tela="agenda"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Agenda</button>
+        <button type="button" data-tela="reservas"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Reservas</button>
       </nav>
-      <button class="btn btn-primario" id="btnNovaLateral" type="button">+ Nova reserva</button>
+      <button class="btn btn-primario" id="btnNovaLateral" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova reserva</button>
     </aside>
   </div>
 
 <div class="principal">
   <header class="topo">
     <h1 id="tituloTela">Agenda</h1>
-    <button class="btn btn-primario" id="btnNova" type="button">+ Nova reserva</button>
+    <button class="btn btn-primario" id="btnNova" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova reserva</button>
   </header>
 
   <!-- Aba Agenda: o calendário e o card do dia -->
@@ -254,11 +279,17 @@
     <section class="card cal-card">
       <div class="cal-topo">
         <div class="cal-mes" id="nomeMes"></div>
-        <div class="cal-nav">
-          <button class="vidro-btn" id="btnHoje" type="button">Hoje</button>
-          <button class="vidro-btn redondo" id="mesAnterior" type="button" aria-label="Mês anterior">‹</button>
-          <button class="vidro-btn redondo" id="mesSeguinte" type="button" aria-label="Próximo mês">›</button>
+        <div class="seg">
+          <button class="seta" id="mesAnterior" type="button" aria-label="Mês anterior"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button id="btnHoje" type="button">Hoje</button>
+          <button class="seta" id="mesSeguinte" type="button" aria-label="Próximo mês"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
         </div>
+      </div>
+      <!-- O resumo do mês (só os dias deste mês) e o relatório para o WhatsApp -->
+      <div class="resumo-mes">
+        <div class="st"><span class="st-ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 15l2 2 4-4"/></svg></span><span><b id="totalReservas">–</b><small id="rotuloReservas">reservas no mês</small></span></div>
+        <div class="st"><span class="st-ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 4.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/></svg></span><span><b id="totalPessoas">–</b><small id="rotuloPessoas">pessoas</small></span></div>
+        <button class="btn" id="btnRelatorio" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Relatório do mês</button>
       </div>
       <div class="cal-semana"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
       <div class="cal-grade" id="grade"><div class="carregando" style="grid-column: 1 / -1"></div></div>
@@ -268,7 +299,7 @@
       <h2 id="tituloDia"></h2>
       <div class="dia-resumo" id="resumoDia"></div>
       <div class="dia-lista" id="listaDia"></div>
-      <button class="btn" id="btnNovaNoDia" type="button">+ Nova reserva neste dia</button>
+      <button class="btn" id="btnNovaNoDia" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova reserva neste dia</button>
     </section>
   </div>
 
@@ -282,8 +313,8 @@
 
 <!-- Barra de baixo (celular) -->
 <nav class="nav-celular">
-  <button type="button" class="ativa" data-tela="agenda">Agenda</button>
-  <button type="button" data-tela="reservas">Reservas</button>
+  <button type="button" class="ativa" data-tela="agenda"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Agenda</button>
+  <button type="button" data-tela="reservas"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Reservas</button>
 </nav>
 
 <div class="fundo-modal" id="modal">
@@ -309,6 +340,21 @@
       <button type="submit" class="btn btn-primario" id="btnSalvar">Salvar</button>
     </div>
   </form>
+</div>
+
+<!-- O relatório do mês: o texto pronto para o WhatsApp -->
+<div class="fundo-modal" id="modalRelatorio">
+  <div class="modal">
+    <div class="modal-topo">
+      <h2 id="tituloRelatorio">Relatório do mês</h2>
+      <button type="button" class="btn btn-icone fechar" aria-label="Fechar">✕</button>
+    </div>
+    <textarea class="relatorio-texto" id="textoRelatorio" rows="14" readonly aria-label="Texto do relatório"></textarea>
+    <div class="form-acoes">
+      <button type="button" class="btn" id="btnCopiar">Copiar</button>
+      <button type="button" class="btn btn-primario" id="btnWhatsapp">Abrir no WhatsApp</button>
+    </div>
+  </div>
 </div>
 
 <div class="aviso-toast" id="toast" role="status" aria-live="polite"></div>
@@ -399,12 +445,16 @@ var google = { script: { run: (function () {
       .sort(function (a, b) { return a.hora.localeCompare(b.hora); });
   }
 
+  function mesAberto() { return estado.ano + '-' + dois(estado.mes + 1); }
+
   function carregar() {
     var dias = diasDaGrade();
     var pedido = ++estado.pedido;
+    var mes = mesAberto();
     chamar('listarReservas', [CHAVE, isoDe(dias[0]), isoDe(dias[dias.length - 1])], function (lista) {
       if (pedido !== estado.pedido) return;
       estado.reservas = lista || [];
+      estado.mesCarregado = mes;
       desenhar();
     });
   }
@@ -433,6 +483,76 @@ var google = { script: { run: (function () {
       return '<button type="button" class="' + cls + '" data-dia="' + iso + '" aria-label="' + rotulo + '"><span class="num">' + d.getDate() + '</span>' + evs + mais + rodape + '</button>';
     }).join('');
     $('grade').innerHTML = html;
+    desenharTotal();
+  }
+
+  /* O total do mês, acima do calendário: só os dias deste mês (os do mês vizinho na grade ficam fora) */
+  function desenharTotal() {
+    var mes = mesAberto();
+    var doMes = estado.reservas.filter(function (r) { return r.data.slice(0, 7) === mes; });
+    var pessoas = doMes.reduce(function (s, r) { return s + (r.pessoas || 0); }, 0);
+    var pronto = estado.mesCarregado === mes;
+    $('totalReservas').textContent = pronto ? doMes.length : '–';
+    $('totalPessoas').textContent = pronto ? pessoas : '–';
+    $('rotuloReservas').textContent = pronto && doMes.length === 1 ? 'reserva no mês' : 'reservas no mês';
+    $('rotuloPessoas').textContent = pronto && pessoas === 1 ? 'pessoa' : 'pessoas';
+  }
+
+  /* relatorio:inicio. O texto do relatório do mês para o WhatsApp (os testes leem este pedaço) */
+  function relogio(hora) {
+    var p = String(hora).split(':');
+    var meias = Math.round((+p[0] * 60 + +p[1]) / 30); /* arredonda para a meia hora mais perto */
+    var h = Math.floor(meias / 2) % 12 || 12;
+    return String.fromCodePoint((meias % 2 ? 0x1F55B : 0x1F54F) + h); /* 🕐 a 🕛 nas horas cheias, 🕜 a 🕧 nas meias */
+  }
+
+  function linhaRelatorio(r) {
+    var obs = String(r.obs || '').replace(/\s+/g, ' ').trim();
+    /* "80 a 90 pessoas" na observação: a faixa entra no lugar do número salvo */
+    var faixa = /^(\d+)\s*a\s*(\d+)\s*pessoas?\b[\s–—-]*(.*)$/i.exec(obs);
+    var pessoas = faixa ? faixa[1] + ' a ' + faixa[2] + ' pessoas' + (faixa[3] ? ' – ' + faixa[3] : '') :
+      plural(r.pessoas, 'pessoa', 'pessoas') + (obs ? ' (' + obs + ')' : '');
+    return '• ' + r.nome + ' 👥 ' + pessoas + (r.telefone ? ' 📞 ' + r.telefone : '') + ' ' + relogio(r.hora) + ' ' + r.hora;
+  }
+
+  function textoRelatorio(ano, mes, reservas) {
+    var chave = ano + '-' + dois(mes + 1);
+    var doMes = reservas.filter(function (r) { return r.data.slice(0, 7) === chave; });
+    var partes = ['*📝 AGENDA – ' + MESES[mes].toUpperCase() + '*'];
+    for (var d = 1; d <= new Date(ano, mes + 1, 0).getDate(); d++) {
+      partes.push('*📍 DIA ' + dois(d) + '*');
+      doMes.filter(function (r) { return r.data === chave + '-' + dois(d); })
+        .sort(function (a, b) { return a.hora.localeCompare(b.hora); })
+        .forEach(function (r) { partes.push(linhaRelatorio(r)); });
+    }
+    var pessoas = doMes.reduce(function (s, r) { return s + (Number(r.pessoas) || 0); }, 0);
+    partes.push('*TOTAL:* ' + plural(doMes.length, 'reserva', 'reservas') + ' · ' + plural(pessoas, 'pessoa', 'pessoas'));
+    return partes.join('\n\n');
+  }
+  /* relatorio:fim */
+
+  function abrirRelatorio() {
+    if (estado.mesCarregado !== mesAberto()) { toast('O mês ainda está carregando. Tente de novo em um instante.'); return; }
+    $('tituloRelatorio').textContent = 'Relatório de ' + MESES[estado.mes];
+    $('textoRelatorio').value = textoRelatorio(estado.ano, estado.mes, estado.reservas);
+    $('modalRelatorio').classList.add('aberto');
+  }
+  function fecharRelatorio() { $('modalRelatorio').classList.remove('aberto'); }
+
+  function copiarRelatorio() {
+    var texto = $('textoRelatorio').value;
+    function pelaSelecao() {
+      var t = $('textoRelatorio');
+      t.focus(); t.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      toast(ok ? 'Relatório copiado. Cole no WhatsApp.' : 'Não deu para copiar: o texto ficou selecionado, copie à mão.', !ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function () { toast('Relatório copiado. Cole no WhatsApp.'); }, pelaSelecao);
+    } else {
+      pelaSelecao();
+    }
   }
 
   function desenharDia() {
@@ -637,7 +757,14 @@ var google = { script: { run: (function () {
   $('mesSeguinte').addEventListener('click', function () { irParaMes(1, 'deslizou-esq'); });
   document.querySelector('#modal .fechar').addEventListener('click', fecharForm);
   $('modal').addEventListener('click', function (ev) { if (ev.target === this) fecharForm(); });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fecharForm(); });
+  $('btnRelatorio').addEventListener('click', abrirRelatorio);
+  $('btnCopiar').addEventListener('click', copiarRelatorio);
+  $('btnWhatsapp').addEventListener('click', function () {
+    window.open('https:/' + '/wa.me/?text=' + encodeURIComponent($('textoRelatorio').value), '_blank');
+  });
+  document.querySelector('#modalRelatorio .fechar').addEventListener('click', fecharRelatorio);
+  $('modalRelatorio').addEventListener('click', function (ev) { if (ev.target === this) fecharRelatorio(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { fecharForm(); fecharRelatorio(); } });
 
   /* No celular, deslizar o dedo no calendário troca o mês */
   var toqueX = null, toqueY = null;
@@ -648,6 +775,29 @@ var google = { script: { run: (function () {
     toqueX = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) irParaMes(dx < 0 ? 1 : -1, dx < 0 ? 'deslizou-esq' : 'deslizou-dir');
   });
+
+  /* Página aberta de um dia para o outro: quando vira o dia, o "hoje" acompanha.
+     E ao voltar para a página (celular desbloqueado, outra aba), as reservas são buscadas de novo,
+     para aparecer o que outra pessoa marcou nesse meio tempo. */
+  var hojeAberto = isoDe(new Date());
+  function conferirVirada() {
+    var agora = isoDe(new Date());
+    if (agora === hojeAberto) return false;
+    var antes = hojeAberto;
+    hojeAberto = agora;
+    if (estado.dia === antes) escolherDia(agora); else desenharGrade();
+    return true;
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    conferirVirada();
+    carregar();
+    if (estado.tela === 'reservas') carregarFuturas(); else estado.futuras = null;
+  });
+  setInterval(function () {
+    if (!conferirVirada()) return;
+    if (estado.tela === 'reservas') carregarFuturas(); else estado.futuras = null;
+  }, 60000);
 
   desenhar();
   carregar();
